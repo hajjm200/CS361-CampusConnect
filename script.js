@@ -1,13 +1,16 @@
 let clubs = [
   { name: "Coding Club", category: "Tech", time: "Fridays 5 PM", contact: "coding@osu.edu" },
   { name: "Reading Club", category: "Hobby", time: "Wednesdays 6 PM", contact: "reading@osu.edu" },
-  { name: "Robotics Club", category: "STEM", time: "Thursdays 4 PM", contact: "robotics@osu.edu" }
+  { name: "Robotics Club", category: "STEM", time: "Thursdays 4 PM", contact: "robotics@osu.edu" },
+  { name: "Cultural Exchange Club", category: "Diversity", time: "Tuesdays 3 PM", contact: "culture@osu.edu" },
+  { name: "Art and Design Society", category: "Creative", time: "Mondays 6 PM", contact: "art@osu.edu" }
 ];
 
 function searchClubs() {
   const input = document.getElementById("searchInput").value.toLowerCase();
   const results = clubs.filter(club =>
-    club.name.toLowerCase().includes(input) || club.category.toLowerCase().includes(input)
+    club.name.toLowerCase().includes(input) ||
+    club.category.toLowerCase().includes(input)
   );
   localStorage.setItem("searchResults", JSON.stringify(results));
   window.location.href = "clubs.html";
@@ -15,9 +18,11 @@ function searchClubs() {
 
 window.onload = function() {
   const container = document.getElementById("clubContainer");
-  if (container && localStorage.getItem("searchResults")) {
-    const results = JSON.parse(localStorage.getItem("searchResults"));
-    results.forEach(club => {
+  if (container) {
+    const storedResults = JSON.parse(localStorage.getItem("searchResults"));
+    const resultsToShow = (storedResults && storedResults.length > 0) ? storedResults : clubs;
+
+    resultsToShow.forEach(club => {
       const div = document.createElement("div");
       div.innerHTML = `
         <h3>${club.name}</h3>
@@ -28,6 +33,9 @@ window.onload = function() {
       `;
       container.appendChild(div);
     });
+
+    // Clear stored search results after displaying them
+    localStorage.removeItem("searchResults");
   }
 
   const favList = document.getElementById("favoritesList");
