@@ -1,0 +1,56 @@
+let clubs = [
+  { name: "Coding Club", category: "Tech", time: "Fridays 5 PM", contact: "coding@osu.edu" },
+  { name: "Reading Club", category: "Hobby", time: "Wednesdays 6 PM", contact: "reading@osu.edu" },
+  { name: "Robotics Club", category: "STEM", time: "Thursdays 4 PM", contact: "robotics@osu.edu" }
+];
+
+function searchClubs() {
+  const input = document.getElementById("searchInput").value.toLowerCase();
+  const results = clubs.filter(club =>
+    club.name.toLowerCase().includes(input) || club.category.toLowerCase().includes(input)
+  );
+  localStorage.setItem("searchResults", JSON.stringify(results));
+  window.location.href = "clubs.html";
+}
+
+window.onload = function() {
+  const container = document.getElementById("clubContainer");
+  if (container && localStorage.getItem("searchResults")) {
+    const results = JSON.parse(localStorage.getItem("searchResults"));
+    results.forEach(club => {
+      const div = document.createElement("div");
+      div.innerHTML = `
+        <h3>${club.name}</h3>
+        <p>Category: ${club.category}</p>
+        <p>Meeting Time: ${club.time}</p>
+        <p>Contact: ${club.contact}</p>
+        <button onclick='addToFavorites("${club.name}")'>Add to Favorites</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  const favList = document.getElementById("favoritesList");
+  if (favList) {
+    const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+    favorites.forEach(club => {
+      const li = document.createElement("li");
+      li.textContent = club;
+      favList.appendChild(li);
+    });
+  }
+};
+
+function addToFavorites(name) {
+  let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+  if (!favorites.includes(name)) favorites.push(name);
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+  alert(`${name} added to favorites!`);
+}
+
+function clearFavorites() {
+  if (confirm("Are you sure? This will remove all favorites.")) {
+    localStorage.removeItem("favorites");
+    document.getElementById("favoritesList").innerHTML = "";
+  }
+}
